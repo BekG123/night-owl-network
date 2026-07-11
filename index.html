@@ -1,0 +1,803 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Owl Network @ Stanford</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --ink:#f2efe8; --paper:#0d0d10; --card:#17171c; --line:#2a2a32;
+    --muted:#9a95a6; --accent:#8b7dff; --accent-soft:#221d3d;
+    --amber:#e0a94a; --amber-soft:#33280f; --green:#5cc98a; --green-soft:#14301f;
+    --danger:#e0605f; --radius:14px;
+    --cardinal:#8C1515; /* Stanford Cardinal red */
+  }
+  .cardinal{color:var(--cardinal);font-weight:600}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6;font-size:15px;
+    background-color:#0d0d10;
+    background-image:
+      radial-gradient(circle at 15% 5%, rgba(139,125,255,.16), transparent 40%),
+      radial-gradient(circle at 90% 15%, rgba(224,169,74,.10), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(92,201,138,.08), transparent 55%);
+    background-attachment:fixed;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 80px}
+  header.hero{padding:20px 0 22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-family:"Fraunces","Georgia",serif;font-weight:600;font-size:38px;margin:8px 0 6px;letter-spacing:-.015em;line-height:1.05}
+  .sub{color:var(--muted);font-size:15px;max-width:62ch;line-height:1.65}
+  .mission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
+  .mission-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .mission-card .tag{font-family:"Fraunces",serif;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .mission-card p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink)}
+  .mission-card .big{font-family:"Fraunces",serif;font-weight:600}
+  nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 -20px 0;padding:12px 20px;position:sticky;top:0;
+    background:rgba(13,13,16,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:10;border-bottom:1px solid var(--line)}
+  .tab{border:none;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--muted);
+    padding:8px 14px;border-radius:999px;cursor:pointer;transition:.15s}
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--accent);color:#0d0d10}
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stat .lab{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .stat .val{font-size:26px;font-weight:600;margin-top:6px;font-family:"Fraunces",serif}
+  .stat .foot{font-size:12px;color:var(--muted);margin-top:2px}
+  .block{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+  .block h2{font-family:"Fraunces",serif;font-weight:600;font-size:20px;margin:0 0 4px}
+  .block .hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:6px 10px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  input,select{font:inherit;border:1px solid var(--line);background:#0f0f13;border-radius:8px;
+    padding:7px 9px;color:var(--ink);width:100%}
+  input::placeholder{color:#5f5b6a}
+  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  td input{border-color:transparent;background:transparent;padding:5px 7px}
+  td input:hover{border-color:var(--line)}
+  td input:focus{background:#0f0f13}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  button.btn{font:inherit;font-weight:500;font-size:14px;border:1px solid var(--accent);background:var(--accent);
+    color:#0d0d10;border-radius:999px;padding:8px 16px;cursor:pointer;transition:.15s}
+  button.btn:hover{opacity:.85}
+  button.ghost{background:none;color:var(--ink);border-color:var(--line)}
+  button.ghost:hover{border-color:var(--ink);opacity:1}
+  button.mini{padding:4px 10px;font-size:12px;border-radius:8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+    padding:3px 10px;border-radius:999px}
+  .pill.in{background:var(--green-soft);color:var(--green)}
+  .pill.out{background:#22222a;color:var(--muted)}
+  .searchbar{position:relative;margin-bottom:14px}
+  .searchbar input{padding-left:34px}
+  .searchbar svg{position:absolute;left:10px;top:9px;width:18px;height:18px;stroke:var(--muted)}
+  .checkbtn{border:1px solid var(--green);background:var(--green-soft);color:var(--green);
+    font:inherit;font-weight:600;font-size:12px;padding:5px 12px;border-radius:999px;cursor:pointer}
+  .checkbtn.done{background:var(--green);color:#0d0d10;border-color:var(--green)}
+  .drop{border:2px dashed var(--line);border-radius:var(--radius);padding:26px;text-align:center;
+    color:var(--muted);cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .bar{height:8px;background:#22222a;border-radius:999px;overflow:hidden;margin-top:6px}
+  .bar > i{display:block;height:100%;background:var(--accent)}
+  .foot-note{font-size:12px;color:var(--muted);margin-top:24px;text-align:center}
+  .assumptions{display:grid;grid-template-columns:1fr 90px;gap:8px 14px;align-items:center;max-width:440px}
+  .assumptions label{font-size:13px;color:var(--ink)}
+  .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
+  .brand{display:flex;align-items:center;gap:18px}
+  .brand-text{min-width:0}
+  .brand-text h1{margin:4px 0 0}
+  .logo-mark{flex:none;width:78px;height:78px}
+  @media(max-width:560px){.brand{gap:12px}.logo-mark{width:58px;height:58px}}
+  .cal-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .cal-month .cal-title{font-family:"Fraunces",serif;font-weight:600;font-size:16px;margin:0 0 8px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-dow{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:2px 0;font-weight:600}
+  .cal-cell{aspect-ratio:1/1;border-radius:8px;border:1px solid var(--line);background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    cursor:pointer;transition:.12s;position:relative;padding:2px}
+  .cal-cell .d{font-size:14px;font-weight:600;line-height:1}
+  .cal-cell .t{font-size:9px;color:inherit;opacity:.8;line-height:1}
+  .cal-cell.empty{border:none;background:none;cursor:default}
+  .cal-cell:not(.empty):hover{transform:translateY(-1px);border-color:var(--ink)}
+  .cal-cell.best{background:var(--green);border-color:var(--green);color:#0d0d10}
+  .cal-cell.good{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .cal-cell.ok{background:var(--card);border-color:var(--line);color:var(--muted)}
+  .cal-cell.avoid{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  .cal-cell.picked{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 3px var(--accent-soft)}
+  .cal-cell .conf-dot{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+  @media(max-width:560px){h1{font-size:27px}.stat .val{font-size:22px}}
+</style>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button class="tab active" data-p="overview">Overview</button>
+    <button class="tab" data-p="checkin">Check-in</button>
+    <button class="tab" data-p="volunteers">Volunteers</button>
+    <button class="tab" data-p="run">Run of show</button>
+    <button class="tab" data-p="budget">Budget</button>
+    <button class="tab" data-p="research">Research</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section class="panel active" id="overview">
+    <header class="hero">
+      <div class="brand">
+        <svg class="logo-mark" viewBox="0 0 100 100" role="img" aria-label="The Night Owl Network — an owl with glasses and a code tag, beneath a crescent moon">
+          <defs>
+            <mask id="moonMask" maskUnits="userSpaceOnUse">
+              <circle cx="84" cy="17" r="8.5" fill="#fff"/>
+              <circle cx="88.5" cy="13" r="7.4" fill="#000"/>
+            </mask>
+            <filter id="neon" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="2.8" result="blur"/>
+              <feFlood flood-color="#9fc0ff" flood-opacity="0.9" result="col"/>
+              <feComposite in="col" in2="blur" operator="in" result="glow"/>
+              <feMerge>
+                <feMergeNode in="glow"/>
+                <feMergeNode in="glow"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- neon-white owl + moon (glowing) -->
+          <g filter="url(#neon)">
+            <path fill="#ffffff" d="M27,23 C 31,30 36,31 43,32 C 47,32.5 47,32.5 50,32.5 C 53,32.5 53,32.5 57,32 C 64,31 69,30 73,23 C 80,31 83,40 82,51 C 81,70 67,88 50,88 C 33,88 19,70 18,51 C 17,40 20,31 27,23 Z"/>
+            <circle cx="84" cy="17" r="8.5" fill="#ffffff" mask="url(#moonMask)"/>
+          </g>
+          <!-- glasses -->
+          <g stroke="#0d0d10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <line x1="46.6" y1="50" x2="53.4" y2="50" stroke-width="2.2"/>
+            <line x1="31.4" y1="49.5" x2="26" y2="48.5" stroke-width="2"/>
+            <line x1="68.6" y1="49.5" x2="74" y2="48.5" stroke-width="2"/>
+            <rect x="31.4" y="42.4" width="15.2" height="15.2" rx="3" stroke-width="2.4"/>
+            <rect x="53.4" y="42.4" width="15.2" height="15.2" rx="3" stroke-width="2.4"/>
+          </g>
+          <circle cx="39" cy="50" r="2.7" fill="#0d0d10"/>
+          <circle cx="61" cy="50" r="2.7" fill="#0d0d10"/>
+          <circle cx="37.9" cy="48.9" r=".85" fill="#ffffff"/>
+          <circle cx="59.9" cy="48.9" r=".85" fill="#ffffff"/>
+          <!-- code tag </> -->
+          <g stroke="#0d0d10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <polyline points="42,69 37.5,73 42,77"/>
+            <line x1="45.5" y1="78.5" x2="54.5" y2="67.5"/>
+            <polyline points="58,69 62.5,73 58,77"/>
+          </g>
+        </svg>
+        <div class="brand-text">
+          <div class="kicker"><span class="cardinal">Stanford</span> · invite-only · after dark</div>
+          <h1>The Night Owl Network @ <span class="cardinal">Stanford</span></h1>
+        </div>
+      </div>
+      <p class="sub">One place for the team to run the night: budget, volunteers, and door check-in. Everything saves automatically and everyone with this link sees the same numbers.</p>
+      <div class="mission-grid">
+        <div class="mission-card">
+          <p class="tag">Goal</p>
+          <p>To make the first ever late night Tech series — a <span class="big">hotspot for ideation, mixing, and innovation</span> that connects people across the industry.</p>
+        </div>
+        <div class="mission-card">
+          <p class="tag">Mission</p>
+          <p>To connect over <span class="big">1,000 experts, legends, and icons</span> of the Tech industry to the uprising experts, legends, and icons of tomorrow.</p>
+        </div>
+      </div>
+    </header>
+    <div class="cards" id="ovStats"></div>
+    <div class="block">
+      <h2>Event details</h2>
+      <p class="hint">The basics everyone should know. Edits save as you type.</p>
+      <div class="assumptions" style="grid-template-columns:150px 1fr;max-width:520px">
+        <label>Event name</label><input id="ev_name" placeholder="The Night Owl Network — Vol. 1">
+        <label>Date</label><input id="ev_date" placeholder="Fri, ___ · 9:00 PM – 1:00 AM">
+        <label>Venue</label><input id="ev_venue" placeholder="Tresidder Oak Lounge">
+        <label>Luma event link</label><input id="ev_luma" placeholder="https://lu.ma/your-event">
+        <label>Guest cap</label><input id="ev_cap" type="number" value="100">
+      </div>
+    </div>
+    <div class="block">
+      <h2>How Luma connects</h2>
+      <p class="hint" style="margin-bottom:10px">Live two-way sync needs a private Luma key that can't safely live in a shared link, so this works by export → import (takes ~15 seconds before doors).</p>
+      <ol style="margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.9">
+        <li>In Luma, open your event → Guests → <strong>Export CSV</strong>.</li>
+        <li>Come to the <strong>Check-in</strong> tab here and drop the file in.</li>
+        <li>At the door, search a name and tap <strong>Check in</strong>. Counts update live.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CHECK-IN -->
+  <section class="panel" id="checkin">
+    <div class="cards" id="ciStats"></div>
+    <div class="block">
+      <h2>Import from Luma</h2>
+      <p class="hint">Drop your exported guest CSV. We look for name and email columns automatically. Re-importing merges by email and keeps existing check-ins.</p>
+      <div class="drop" id="drop">
+        <div>Drop Luma CSV here, or click to choose a file</div>
+        <div class="note">Also works with any CSV that has a name column.</div>
+      </div>
+      <input type="file" id="file" accept=".csv" hidden>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost mini" id="addManual">+ Add guest manually</button>
+        <button class="btn ghost mini" id="clearGuests">Clear all guests</button>
+      </div>
+    </div>
+    <div class="block">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <h2 style="margin:0">Door list</h2>
+        <div class="row" style="gap:8px">
+          <button class="btn ghost mini" id="exportChecked">Export checked-in</button>
+          <button class="btn ghost mini" id="exportAll">Export all</button>
+        </div>
+      </div>
+      <div class="searchbar" style="margin-top:14px">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" placeholder="Search name or email…">
+      </div>
+      <table>
+        <thead><tr><th>Guest</th><th>Email</th><th style="width:120px">Status</th></tr></thead>
+        <tbody id="guestRows"></tbody>
+      </table>
+      <p class="note" id="emptyGuests" style="text-align:center;padding:16px 0">No guests yet — import a CSV to begin.</p>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section class="panel" id="budget">
+    <div class="cards" id="budStats"></div>
+    <div class="block">
+      <h2>Assumptions</h2>
+      <p class="hint">Late-night crowds eat more than daytime events — the food line is driven by who actually eats after 9 and how much they graze. Change a number, the budget recalculates.</p>
+      <div class="assumptions">
+        <label>Expected guests</label><input type="number" id="a_guests" value="100">
+        <label>Share eating after 9 PM</label><input type="number" step="0.05" id="a_eatshare" value="0.75">
+        <label>Servings per eater</label><input type="number" step="0.1" id="a_servings" value="1.5">
+        <label>Cost per serving ($)</label><input type="number" step="0.5" id="a_foodcost" value="6">
+        <label>Beverages per guest</label><input type="number" step="0.5" id="a_bev" value="2.5">
+        <label>Cost per beverage ($)</label><input type="number" step="0.25" id="a_bevcost" value="2">
+        <label>Venue late fee ($)</label><input type="number" id="a_latefee" value="100">
+        <label>Supplies per guest ($)</label><input type="number" step="0.5" id="a_supplies" value="1.5">
+        <label>Contingency</label><input type="number" step="0.05" id="a_cont" value="0.10">
+      </div>
+    </div>
+    <div class="block">
+      <h2>Budget</h2>
+      <p class="hint">Estimated is calculated. Fill in Actual as you spend, and note who paid.</p>
+      <table>
+        <thead><tr><th>Line</th><th class="num">Qty</th><th class="num">Unit $</th><th class="num">Estimated</th><th class="num" style="width:110px">Actual $</th><th style="width:120px">Paid by</th></tr></thead>
+        <tbody id="budRows"></tbody>
+        <tfoot id="budFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- VOLUNTEERS -->
+  <section class="panel" id="volunteers">
+    <div class="cards" id="volStats"></div>
+    <div class="block">
+      <h2>Volunteers &amp; roles</h2>
+      <p class="hint">Assign a name, mark confirmed. Recommended minimum scales with your guest count (1 event manager per 25 guests, plus core roles).</p>
+      <table>
+        <thead><tr><th>Role</th><th>Name</th><th>Shift</th><th style="width:110px">Confirmed</th><th style="width:40px"></th></tr></thead>
+        <tbody id="volRows"></tbody>
+      </table>
+      <button class="btn ghost mini" id="addVol" style="margin-top:12px">+ Add role</button>
+    </div>
+  </section>
+
+  <!-- RUN OF SHOW -->
+  <section class="panel" id="run">
+    <div class="block">
+      <h2>Run of show</h2>
+      <p class="hint">Tap a row to mark it done on the night.</p>
+      <table>
+        <thead><tr><th style="width:90px">Time</th><th>What's happening</th><th>Owner</th><th style="width:70px">Done</th></tr></thead>
+        <tbody id="runRows"></tbody>
+      </table>
+      <button class="btn ghost mini" id="addRun" style="margin-top:12px">+ Add step</button>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section class="panel" id="research">
+    <div class="block" style="border-color:var(--accent);background:var(--accent-soft)">
+      <h2 style="color:var(--accent)">Best night &amp; time to host</h2>
+      <p class="hint" style="color:var(--accent)">Based on real Bay Area AI conference dates (July–Aug 2026) plus documented tech-mixer timing patterns. The heatmap is a planning model, not scraped Luma data — but the conference blocks and the recommendation below are grounded in confirmed sources.</p>
+      <div id="recCards" class="cards" style="margin-bottom:0"></div>
+    </div>
+
+    <div class="block">
+      <h2>Pick your night</h2>
+      <p class="hint">Every day in your window is scored on networking value (Wed/Thu peak) minus conference after-party clashes. Green is prime, amber means a major event pulls your crowd. <strong>Click a day to lock it in</strong> — it saves to the Overview event date and syncs to everyone.</p>
+      <div id="calSelected" class="row" style="gap:10px;margin-bottom:14px;font-size:14px"></div>
+      <div id="calendar"></div>
+      <div class="row" style="margin-top:14px;font-size:12px;color:var(--muted);gap:16px;flex-wrap:wrap">
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:4px;background:var(--green);display:inline-block"></span> prime (Wed/Thu, clear)</span>
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:4px;background:var(--green-soft);border:1px solid var(--green);display:inline-block"></span> good</span>
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:4px;background:var(--card);border:1px solid var(--line);display:inline-block"></span> ok</span>
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:4px;background:var(--amber-soft);border:1px solid var(--amber);display:inline-block"></span> conference clash — avoid</span>
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:4px;border:2px solid var(--accent);display:inline-block"></span> your pick</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>When is the field busy?</h2>
+      <p class="hint">Darker = more competing AI/tech events at that time (evening happy hours peak Tue–Thu, ~5–9 PM). Your target window is outlined — notice it sits in the quiet zone after everything winds down.</p>
+      <div id="heatmap"></div>
+      <div class="row" style="margin-top:14px;font-size:12px;color:var(--muted);gap:16px">
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:3px;background:#1e1d2b;display:inline-block"></span> quiet</span>
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:3px;background:#8b7dff;display:inline-block"></span> busy</span>
+        <span class="row" style="gap:6px"><span style="width:14px;height:14px;border-radius:3px;border:2px solid var(--ink);display:inline-block"></span> your window (9 PM–1 AM)</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Conferences to plan around</h2>
+      <p class="hint">Confirmed Bay Area (and one Vegas) dates in your window. Daytime conferences don't clash with a night event — but their after-parties do. Avoid hosting on the same night as a major conference day.</p>
+      <table>
+        <thead><tr><th>Event</th><th>Dates</th><th>Where</th><th>Clash risk for 9 PM–1 AM</th></tr></thead>
+        <tbody id="confRows"></tbody>
+      </table>
+    </div>
+
+    <div class="block">
+      <h2>The take</h2>
+      <div id="takeaways" style="font-size:14px;line-height:1.8;color:var(--ink)"></div>
+    </div>
+  </section>
+
+  <p class="foot-note"><span class="status-dot"></span>Saved automatically · shared across everyone with this link</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const money=n=>'$'+Math.round(n).toLocaleString();
+const money2=n=>'$'+n.toFixed(2);
+
+// ============================================================
+//  SUPABASE SETUP — paste your two values here (see setup note)
+// ============================================================
+const SUPABASE_URL = "https://sgjscbcfvbqdbijskkmr.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnanNjYmNmdmJxZGJpanNra21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM2MzMyNjEsImV4cCI6MjA5OTIwOTI2MX0.NHkom3BYCzWCuPfBfKIfFv0aUIlWKvRbCOS0Q6HZYAM";
+// ------------------------------------------------------------
+// One shared table named "mixer_state" with columns:
+//   k  text primary key
+//   v  jsonb
+// All rows are shared by everyone with the link. Realtime keeps
+// every open device in sync. Setup steps are in the chat.
+// ============================================================
+
+const isConfigured = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
+let sb = null;
+if (isConfigured && window.supabase) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+let cache = {}; // local mirror of all keys
+
+// warn once if there's no backend (runs local-only, no sync/persistence)
+let warnedNoBackend = false;
+function warnNoBackend(){
+  if(warnedNoBackend) return;
+  warnedNoBackend = true;
+  console.warn("Supabase not configured — running in local-only mode; changes won't sync or persist across devices.");
+}
+
+// ---------- storage helpers (same API as before) ----------
+async function load(key, def){
+  if(!sb) return (key in cache) ? cache[key] : def;
+  try{
+    const {data,error}=await sb.from('mixer_state').select('v').eq('k',key).maybeSingle();
+    if(error) throw error;
+    return data ? data.v : def;
+  }catch(e){ console.error('load',key,e); return def; }
+}
+async function save(key, val){
+  cache[key]=val;
+  if(!sb){ warnNoBackend(); return; }
+  try{
+    const {error}=await sb.from('mixer_state').upsert({k:key,v:val},{onConflict:'k'});
+    if(error) throw error;
+  }catch(e){ console.error('save',key,e); }
+}
+let saveTimer={};
+function debounceSave(key,val){cache[key]=val;clearTimeout(saveTimer[key]);saveTimer[key]=setTimeout(()=>save(key,val),400)}
+
+
+// realtime: when any device writes, refresh our copy and re-render
+function subscribeRealtime(){
+  if(!sb) return;
+  sb.channel('mixer_state_changes')
+    .on('postgres_changes',{event:'*',schema:'public',table:'mixer_state'},payload=>{
+      const row=payload.new; if(!row||!row.k) return;
+      cache[row.k]=row.v;
+      applyState(row.k,row.v);
+    })
+    .subscribe();
+}
+// push a changed key into the live UI without a full reload
+function applyState(key,val){
+  switch(key){
+    case 'mx_guests': guests=val||[]; renderGuests(); break;
+    case 'mx_actuals': budgetActuals=val||{}; renderBudget(); break;
+    case 'mx_assump': assumptions={...defaultAssump,...(val||{})}; Object.keys(defaultAssump).forEach(id=>{if($('#'+id))$('#'+id).value=assumptions[id]}); renderBudget(); renderVols(); renderResearch(); break;
+    case 'mx_vols': volunteers=val||[]; renderVols(); break;
+    case 'mx_run': runsteps=val||[]; renderRun(); break;
+    case 'mx_details': details=val||{}; ['ev_name','ev_date','ev_venue','ev_luma','ev_cap'].forEach(id=>{if($('#'+id)&&details[id]!=null)$('#'+id).value=details[id]}); renderCalendar(); break;
+  }
+  renderStats();
+}
+
+
+// ---------- state ----------
+let details={}, guests=[], budgetActuals={}, assumptions={}, volunteers=[], runsteps=[];
+
+const defaultAssump={a_guests:100,a_eatshare:.75,a_servings:1.5,a_foodcost:6,a_bev:2.5,a_bevcost:2,a_latefee:100,a_supplies:1.5,a_cont:.10};
+const defaultVols=[
+  {role:"Lead organizer",name:"",shift:"Full event",ok:false},
+  {role:"Check-in (Luma)",name:"",shift:"8:30–10:30 PM",ok:false},
+  {role:"Check-in (Luma)",name:"",shift:"8:30–10:30 PM",ok:false},
+  {role:"Food & drink station",name:"",shift:"9 PM–12 AM",ok:false},
+  {role:"Food & drink station",name:"",shift:"9 PM–12 AM",ok:false},
+  {role:"Floater / intros",name:"",shift:"9:30 PM–1 AM",ok:false},
+  {role:"Setup crew",name:"",shift:"7:30–9 PM",ok:false},
+  {role:"Cleanup crew",name:"",shift:"12:30–1:30 AM",ok:false},
+  {role:"Photographer",name:"",shift:"Peak",ok:false},
+];
+const defaultRun=[
+  {t:"7:30 PM",what:"Setup crew arrives, arrange space",who:"",done:false},
+  {t:"8:30 PM",what:"Check-in table live, test search",who:"",done:false},
+  {t:"9:00 PM",what:"Doors open — first food & drinks out",who:"",done:false},
+  {t:"9:30 PM",what:"After-9 food rush — restock",who:"",done:false},
+  {t:"10:30 PM",what:"Peak networking",who:"",done:false},
+  {t:"12:00 AM",what:"Last call / wind-down",who:"",done:false},
+  {t:"12:30 AM",what:"Cleanup begins",who:"",done:false},
+  {t:"1:00 AM",what:"Event ends",who:"",done:false},
+];
+
+// ---------- tabs ----------
+$$('.tab').forEach(t=>t.onclick=()=>{
+  $$('.tab').forEach(x=>x.classList.remove('active'));
+  $$('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');$('#'+t.dataset.p).classList.add('active');
+});
+
+// ---------- budget calc ----------
+function budgetLines(){
+  const a=assumptions;
+  return [
+    {key:'food',name:'Food (after-9 eaters)',qty:a.a_guests*a.a_eatshare*a.a_servings,unit:a.a_foodcost},
+    {key:'bev',name:'Beverages',qty:a.a_guests*a.a_bev,unit:a.a_bevcost},
+    {key:'venue',name:'Venue late access fee',qty:1,unit:a.a_latefee},
+    {key:'supp',name:'Supplies (cups, ice, decor)',qty:a.a_guests,unit:a.a_supplies},
+  ];
+}
+function renderBudget(){
+  const lines=budgetLines();let subEst=0,subAct=0;
+  $('#budRows').innerHTML=lines.map(l=>{
+    const est=l.qty*l.unit;subEst+=est;
+    const act=budgetActuals[l.key]||{a:'',by:''};subAct+=parseFloat(act.a)||0;
+    return `<tr><td>${l.name}</td><td class="num">${l.qty.toFixed(1)}</td>
+      <td class="num">${money2(l.unit)}</td><td class="num">${money(est)}</td>
+      <td><input class="num" data-act="${l.key}" value="${act.a}" placeholder="0"></td>
+      <td><input data-by="${l.key}" value="${act.by}" placeholder="name"></td></tr>`;
+  }).join('');
+  const cont=subEst*assumptions.a_cont, total=subEst+cont;
+  const contAct=parseFloat((budgetActuals.cont||{}).a)||0, totalAct=subAct+contAct;
+  $('#budFoot').innerHTML=`
+    <tr><td colspan="3" style="text-align:right;color:var(--muted)">Subtotal</td><td class="num">${money(subEst)}</td><td class="num">${money(subAct)}</td><td></td></tr>
+    <tr><td colspan="3" style="text-align:right;color:var(--muted)">Contingency (${Math.round(assumptions.a_cont*100)}%)</td><td class="num">${money(cont)}</td>
+      <td><input class="num" data-act="cont" value="${(budgetActuals.cont||{}).a||''}" placeholder="0"></td><td></td></tr>
+    <tr style="font-weight:600"><td colspan="3" style="text-align:right">Total</td><td class="num">${money(total)}</td><td class="num">${money(totalAct)}</td><td></td></tr>`;
+  $$('[data-act]').forEach(i=>i.oninput=e=>{const k=e.target.dataset.act;budgetActuals[k]=budgetActuals[k]||{};budgetActuals[k].a=e.target.value;debounceSave('mx_actuals',budgetActuals);renderStats()});
+  $$('[data-by]').forEach(i=>i.oninput=e=>{const k=e.target.dataset.by;budgetActuals[k]=budgetActuals[k]||{};budgetActuals[k].by=e.target.value;debounceSave('mx_actuals',budgetActuals)});
+  $('#budStats').innerHTML=stat('Estimated total',money(total),'incl. contingency')
+    +stat('Spent so far',money(totalAct),'from actuals')
+    +stat('Cost / guest',money2(total/(assumptions.a_guests||1)),'estimated');
+}
+
+// ---------- guests / check-in ----------
+function renderGuests(){
+  const q=($('#search').value||'').toLowerCase();
+  const rows=guests.map((g,i)=>({g,i})).filter(({g})=>!q||(g.name+g.email).toLowerCase().includes(q));
+  $('#emptyGuests').style.display=guests.length?'none':'block';
+  $('#guestRows').innerHTML=rows.map(({g,i})=>`
+    <tr><td>${g.name||'<em style="color:var(--muted)">unnamed</em>'}</td>
+    <td style="color:var(--muted)">${g.email||''}</td>
+    <td><button class="checkbtn ${g.in?'done':''}" data-ci="${i}">${g.in?'✓ In':'Check in'}</button></td></tr>`).join('');
+  $$('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;guests[i].in=!guests[i].in;save('mx_guests',guests);renderGuests();renderStats()});
+  renderStats();
+}
+function renderStats(){
+  const total=guests.length, inn=guests.filter(g=>g.in).length;
+  const pct=total?Math.round(inn/total*100):0;
+  const cap=parseInt($('#ev_cap').value)||0;
+  $('#ciStats').innerHTML=stat('Registered',total,'from Luma import')
+    +stat('Checked in',inn,pct+'% of registered')
+    +stat('Capacity',cap||'—',cap?(total>cap?'over by '+(total-cap):(cap-total)+' spots left'):'set on Overview');
+  const lines=budgetLines();let est=lines.reduce((s,l)=>s+l.qty*l.unit,0);est+=est*assumptions.a_cont;
+  $('#ovStats').innerHTML=stat('Registered',total,'guests')
+    +stat('Checked in',inn+' / '+total,pct+'%')
+    +stat('Budget est.',money(est),'total')
+    +stat('Volunteers set',volunteers.filter(v=>v.name).length+' / '+volunteers.length,'assigned');
+}
+function stat(lab,val,foot){return `<div class="stat"><div class="lab">${lab}</div><div class="val">${val}</div><div class="foot">${foot||''}</div></div>`}
+
+// CSV parse (handles quoted fields)
+function parseCSV(txt){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c=='"'){if(txt[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
+    else{if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}
+    else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}
+    else if(c=='\r'){}else cur+=c}}
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+function importCSV(txt){
+  const rows=parseCSV(txt);if(!rows.length)return;
+  const head=rows[0].map(h=>h.toLowerCase().trim());
+  const nameI=head.findIndex(h=>h=='name'||h.includes('full name')||h=='guest');
+  const firstI=head.findIndex(h=>h.includes('first'));
+  const lastI=head.findIndex(h=>h.includes('last'));
+  const emailI=head.findIndex(h=>h.includes('email'));
+  const byEmail={};guests.forEach(g=>{if(g.email)byEmail[g.email.toLowerCase()]=g});
+  let added=0;
+  rows.slice(1).forEach(r=>{
+    let name=nameI>=0?r[nameI]:'';
+    if(!name&&firstI>=0)name=((r[firstI]||'')+' '+(lastI>=0?r[lastI]||'':'')).trim();
+    const email=emailI>=0?(r[emailI]||'').trim():'';
+    if(!name&&!email)return;
+    const ex=email&&byEmail[email.toLowerCase()];
+    if(ex){ex.name=ex.name||name}
+    else{guests.push({name,email,in:false});added++}
+  });
+  save('mx_guests',guests);renderGuests();
+  $('#drop').firstElementChild.textContent=`Imported — ${added} new guest${added==1?'':'s'} added.`;
+  setTimeout(()=>$('#drop').firstElementChild.textContent='Drop Luma CSV here, or click to choose a file',2500);
+}
+
+// ---------- volunteers ----------
+function renderVols(){
+  $('#volRows').innerHTML=volunteers.map((v,i)=>`
+    <tr><td><input data-vr="${i}" value="${v.role}"></td>
+    <td><input data-vn="${i}" value="${v.name}" placeholder="—"></td>
+    <td><input data-vs="${i}" value="${v.shift}"></td>
+    <td><label class="row" style="gap:6px"><input type="checkbox" data-vc="${i}" ${v.ok?'checked':''} style="width:auto"> ${v.ok?'<span class="pill in">yes</span>':'<span class="pill out">no</span>'}</label></td>
+    <td><button class="btn ghost mini" data-vd="${i}">×</button></td></tr>`).join('');
+  bindVol();
+  const rec=Math.ceil(assumptions.a_guests/25)+4;
+  $('#volStats').innerHTML=stat('Roles',volunteers.length,'total')
+    +stat('Confirmed',volunteers.filter(v=>v.ok).length,'ready to go')
+    +stat('Recommended min',rec,'for '+assumptions.a_guests+' guests');
+}
+function bindVol(){
+  $$('[data-vr]').forEach(i=>i.oninput=e=>{volunteers[+e.target.dataset.vr].role=e.target.value;debounceSave('mx_vols',volunteers)});
+  $$('[data-vn]').forEach(i=>i.oninput=e=>{volunteers[+e.target.dataset.vn].name=e.target.value;debounceSave('mx_vols',volunteers);renderStats()});
+  $$('[data-vs]').forEach(i=>i.oninput=e=>{volunteers[+e.target.dataset.vs].shift=e.target.value;debounceSave('mx_vols',volunteers)});
+  $$('[data-vc]').forEach(i=>i.onchange=e=>{volunteers[+e.target.dataset.vc].ok=e.target.checked;save('mx_vols',volunteers);renderVols()});
+  $$('[data-vd]').forEach(i=>i.onclick=e=>{volunteers.splice(+e.target.dataset.vd,1);save('mx_vols',volunteers);renderVols()});
+}
+
+// ---------- run of show ----------
+function renderRun(){
+  $('#runRows').innerHTML=runsteps.map((s,i)=>`
+    <tr style="${s.done?'opacity:.5':''}"><td><input data-rt="${i}" value="${s.t}" style="width:80px"></td>
+    <td><input data-rw="${i}" value="${s.what}"></td>
+    <td><input data-ro="${i}" value="${s.who}" placeholder="—"></td>
+    <td><input type="checkbox" data-rd="${i}" ${s.done?'checked':''} style="width:auto"></td></tr>`).join('');
+  $$('[data-rt]').forEach(i=>i.oninput=e=>{runsteps[+e.target.dataset.rt].t=e.target.value;debounceSave('mx_run',runsteps)});
+  $$('[data-rw]').forEach(i=>i.oninput=e=>{runsteps[+e.target.dataset.rw].what=e.target.value;debounceSave('mx_run',runsteps)});
+  $$('[data-ro]').forEach(i=>i.oninput=e=>{runsteps[+e.target.dataset.ro].who=e.target.value;debounceSave('mx_run',runsteps)});
+  $$('[data-rd]').forEach(i=>i.onchange=e=>{runsteps[+e.target.dataset.rd].done=e.target.checked;save('mx_run',runsteps);renderRun()});
+}
+
+// ---------- detail fields ----------
+function bindDetails(){
+  ['ev_name','ev_date','ev_venue','ev_luma','ev_cap'].forEach(id=>{
+    $('#'+id).value=details[id]||$('#'+id).value;
+    $('#'+id).oninput=e=>{details[id]=e.target.value;debounceSave('mx_details',details);renderStats()};
+  });
+}
+function bindAssump(){
+  Object.keys(defaultAssump).forEach(id=>{
+    $('#'+id).value=assumptions[id];
+    $('#'+id).oninput=e=>{assumptions[id]=parseFloat(e.target.value)||0;debounceSave('mx_assump',assumptions);renderBudget();renderVols();renderStats()};
+  });
+}
+
+// ---------- events ----------
+$('#drop').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importCSV)};
+['dragover','dragenter'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('over')}));
+$('#drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(importCSV)});
+$('#search').oninput=renderGuests;
+$('#addManual').onclick=()=>{const n=prompt('Guest name?');if(n){guests.push({name:n,email:'',in:false});save('mx_guests',guests);renderGuests()}};
+$('#clearGuests').onclick=()=>{if(confirm('Remove all guests and check-ins?')){guests=[];save('mx_guests',guests);renderGuests()}};
+function csvCell(s){s=(s==null?'':String(s));return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function exportGuests(onlyChecked){
+  const list=onlyChecked?guests.filter(g=>g.in):guests;
+  if(!list.length){alert(onlyChecked?'No one is checked in yet.':'No guests to export.');return}
+  const rows=[['Name','Email','Checked in']].concat(list.map(g=>[g.name,g.email,g.in?'Yes':'No']));
+  const csv=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const stamp=new Date().toISOString().slice(0,10);
+  const fname=(onlyChecked?'checked-in':'all-guests')+'_'+stamp+'.csv';
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);
+}
+$('#exportChecked').onclick=()=>exportGuests(true);
+$('#exportAll').onclick=()=>exportGuests(false);
+$('#addVol').onclick=()=>{volunteers.push({role:'New role',name:'',shift:'',ok:false});save('mx_vols',volunteers);renderVols()};
+$('#addRun').onclick=()=>{runsteps.push({t:'',what:'',who:'',done:false});save('mx_run',runsteps);renderRun()};
+
+// ---------- research ----------
+const conferences=[
+  {name:"AI Summit San Francisco",dates:"Jul 15–17",where:"SF",risk:"high",riskNote:"after-parties those 3 nights"},
+  {name:"AMD Advancing AI",dates:"Jul 22–23",where:"SF",risk:"med",riskNote:"vendor after-parties"},
+  {name:"Ai4",dates:"Aug 4–6",where:"Las Vegas",risk:"low",riskNote:"pulls some SF crowd away"},
+];
+// busy model: rows = hours 5PM..1AM, cols = Mon..Sun. 0 quiet .. 3 busy
+const hours=["5 PM","6 PM","7 PM","8 PM","9 PM","10 PM","11 PM","12 AM","1 AM"];
+const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+// weekday evening mixers peak Tue-Thu 6-8PM; taper hard after 9; weekends thin for pro networking
+const busy=[
+//Mon Tue Wed Thu Fri Sat Sun
+  [1,  2,  2,  2,  1,  0,  0], //5PM
+  [2,  3,  3,  3,  2,  1,  0], //6PM
+  [2,  3,  3,  3,  2,  1,  1], //7PM
+  [1,  2,  3,  2,  2,  1,  1], //8PM
+  [0,  1,  1,  1,  1,  1,  0], //9PM  <- your window starts
+  [0,  0,  1,  1,  1,  1,  0], //10PM
+  [0,  0,  0,  0,  1,  1,  0], //11PM
+  [0,  0,  0,  0,  0,  1,  0], //12AM
+  [0,  0,  0,  0,  0,  0,  0], //1AM
+];
+const shades=["#1e1d2b","#3a3470","#5a4fb0","#8b7dff"];
+
+// ---------- calendar (best-night picker) ----------
+// month is 0-indexed: 6 = July, 7 = August 2026. local=true means SF after-parties clash directly.
+const confBlocks=[
+  {name:"AI Summit SF", m:6, d1:15, d2:17, local:true},
+  {name:"AMD Advancing AI", m:6, d1:22, d2:23, local:true},
+  {name:"Ai4 (Vegas)", m:7, d1:4, d2:6, local:false},
+];
+const CAL_MONTHS=[{y:2026,m:6,name:"July 2026"},{y:2026,m:7,name:"August 2026"}];
+const dowShort=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const monShort=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const HOST_TIME="10:00 PM – 1:00 AM";
+const iso=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+// score a day: weekday networking value minus conference clashes → {tier,label}
+function rateDay(y,m,d){
+  const dow=new Date(y,m,d).getDay();            // 0=Sun .. 6=Sat
+  const base={3:100,4:90,2:72,1:66,5:26,0:20,6:16}[dow]; // Wed best, Mon–Thu viable, weekends worst
+  const conf=confBlocks.find(c=>m===c.m && d>=c.d1 && d<=c.d2);
+  if(conf && conf.local) return {tier:'avoid',label:`${conf.name} — after-parties pull your crowd`};
+  let score=base, note='';
+  if(conf && !conf.local){ score-=35; note=`${conf.name} thins the SF pool slightly`; }
+  const tier = score>=85?'best' : score>=62?'good' : score>=40?'ok' : 'avoid';
+  const dayName=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dow];
+  const label = note || {best:`${dayName} — prime networking night`,good:`${dayName} — solid`,ok:`${dayName} — workable, not ideal`,avoid:`${dayName} — weak for pro networking`}[tier];
+  return {tier,label};
+}
+
+function pickDate(y,m,d){
+  const dow=new Date(y,m,d).getDay();
+  details.ev_pickeddate=iso(y,m,d);
+  details.ev_date=`${dowShort[dow]}, ${monShort[m]} ${d} · ${HOST_TIME}`;
+  if($('#ev_date')) $('#ev_date').value=details.ev_date;
+  save('mx_details',details);
+  renderCalendar();
+}
+
+function renderCalendar(){
+  if(!$('#calendar')) return;
+  const picked=details.ev_pickeddate||'';
+  let html='<div class="cal-wrap">';
+  CAL_MONTHS.forEach(({y,m,name})=>{
+    html+=`<div class="cal-month"><div class="cal-title">${name}</div><div class="cal-grid">`;
+    dowShort.forEach(d=>html+=`<div class="cal-dow">${d[0]}</div>`);
+    const startCol=new Date(y,m,1).getDay();          // Sun-first grid
+    const daysInMonth=new Date(y,m+1,0).getDate();
+    for(let i=0;i<startCol;i++) html+='<div class="cal-cell empty"></div>';
+    for(let d=1;d<=daysInMonth;d++){
+      const r=rateDay(y,m,d);
+      const isPick=picked===iso(y,m,d);
+      const conf=confBlocks.find(c=>m===c.m && d>=c.d1 && d<=c.d2);
+      const showTime=(r.tier==='best'||r.tier==='good');
+      const title=`${dowShort[new Date(y,m,d).getDay()]} ${monShort[m]} ${d} — ${r.label}`;
+      html+=`<div class="cal-cell ${r.tier}${isPick?' picked':''}" data-pick="${iso(y,m,d)}" title="${title}">`
+        + (conf?'<span class="conf-dot"></span>':'')
+        + `<span class="d">${d}</span>`
+        + (showTime?'<span class="t">10 PM</span>':'')
+        + '</div>';
+    }
+    html+='</div></div>';
+  });
+  html+='</div>';
+  $('#calendar').innerHTML=html;
+
+  // selected-date readout
+  const sel=$('#calSelected');
+  if(sel){
+    if(picked){
+      sel.innerHTML=`<span class="pill in">Picked</span> <strong>${details.ev_date||''}</strong> `
+        +`<button class="btn ghost mini" id="calClear">Clear</button>`;
+      $('#calClear').onclick=()=>{ delete details.ev_pickeddate; save('mx_details',details); renderCalendar(); };
+    } else {
+      sel.innerHTML='<span style="color:var(--muted)">No date picked yet — tap a green day to lock it in.</span>';
+    }
+  }
+
+  // wire clicks (skip empties, which have no data-pick)
+  $$('#calendar [data-pick]').forEach(el=>el.onclick=()=>{
+    const [yy,mm,dd]=el.dataset.pick.split('-').map(Number);
+    pickDate(yy,mm-1,dd);
+  });
+}
+
+function renderResearch(){
+  renderCalendar();
+  // heatmap
+  let h='<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:3px;min-width:460px"><thead><tr><th style="border:none"></th>';
+  days.forEach(d=>h+=`<th style="border:none;text-align:center;font-size:11px">${d}</th>`);
+  h+='</tr></thead><tbody>';
+  busy.forEach((row,ri)=>{
+    const inWindow=ri>=4; // 9PM and later
+    h+=`<tr><td style="border:none;font-size:11px;color:var(--muted);text-align:right;padding-right:8px;white-space:nowrap">${hours[ri]}</td>`;
+    row.forEach((v,ci)=>{
+      const isWeekendLate=inWindow&&(ci>=4);
+      const border=inWindow?'2px solid var(--ink)':'none';
+      h+=`<td style="border:none;padding:0"><div title="${days[ci]} ${hours[ri]}" style="width:100%;height:26px;border-radius:4px;background:${shades[v]};border:${border};box-sizing:border-box"></div></td>`;
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+  $('#heatmap').innerHTML=h;
+
+  // recommendation cards
+  $('#recCards').innerHTML=stat('Best night','Wednesday','peak reach, low late-night clash')
+    +stat('Best start','10:00 PM','field is quiet, crowd freed up')
+    +stat('Avoid','Jul 15–17, 22–23','major conference after-parties');
+
+  // conference table
+  const riskPill={high:'<span class="pill" style="background:#3a1a1a;color:#e0605f">high</span>',
+    med:'<span class="pill" style="background:#33280f;color:#e0a94a">medium</span>',
+    low:'<span class="pill in">low</span>'};
+  $('#confRows').innerHTML=conferences.map(c=>
+    `<tr><td>${c.name}</td><td>${c.dates}</td><td>${c.where}</td><td>${riskPill[c.risk]} <span style="color:var(--muted);font-size:12px">${c.riskNote}</span></td></tr>`).join('');
+
+  // takeaways
+  $('#takeaways').innerHTML=`
+    <p style="margin:0 0 12px"><strong>Your 9 PM–1 AM window barely competes.</strong> The AI mixers and happy hours in SF run early evening and wind down by ~9:30 PM. Starting at 9 or 10 means the field is empty exactly when you open — people are done with their earlier event and looking for where to go next.</p>
+    <p style="margin:0 0 12px"><strong>Wednesday or Thursday is the sweet spot.</strong> Tue–Thu is when this crowd goes out; Wed edges it because Thursday sometimes carries conference fatigue. Skip Friday/weekends — professional AI networking thins out and people leave the city.</p>
+    <p style="margin:0 0 12px"><strong>Dodge the big conference nights.</strong> Daytime conferences won't clash with a night event, but their after-parties will pull your exact audience. Keep clear of the nights of Jul 15–17 (AI Summit SF) and Jul 22–23 (AMD). Ai4 is in Vegas Aug 4–6 — it thins the SF pool slightly but doesn't compete locally.</p>
+    <p style="margin:0"><strong>Cleanest picks:</strong> a Wednesday in the first or last week of July, or almost any Wed/Thu in August (aside from Aug 5), starting 10 PM. Early August also rides the post-Ai4 return with no local competition.</p>`;
+}
+
+
+(async function(){
+  if(!isConfigured) warnNoBackend();
+  details=await load('mx_details',{});
+  guests=await load('mx_guests',[]);
+  budgetActuals=await load('mx_actuals',{});
+  assumptions={...defaultAssump,...(await load('mx_assump',{}))};
+  volunteers=await load('mx_vols',null);
+  runsteps=await load('mx_run',null);
+  // seed shared defaults on first ever run so all devices start equal
+  if(!volunteers){ volunteers=JSON.parse(JSON.stringify(defaultVols)); if(sb) save('mx_vols',volunteers); }
+  if(!runsteps){ runsteps=JSON.parse(JSON.stringify(defaultRun)); if(sb) save('mx_run',runsteps); }
+  bindDetails();bindAssump();
+  renderBudget();renderGuests();renderVols();renderRun();renderResearch();renderStats();
+  subscribeRealtime();
+})();
+</script>
